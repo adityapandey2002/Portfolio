@@ -8,8 +8,13 @@ import { Pipeline } from '@/components/sections/Pipeline';
 import { AiTerminal } from '@/components/sections/AiTerminal';
 import { Contact } from '@/components/sections/Contact';
 import { Footer } from '@/components/sections/Footer';
+import { resolveWeb3FormsKey } from '@/lib/contactValidation';
 
 export default function HomePage() {
+  const web3formsKey = resolveWeb3FormsKey({
+    NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY,
+    WEB3FORMS_ACCESS_KEY: process.env.WEB3FORMS_ACCESS_KEY,
+  });
   return (
     <>
       <Hero />
@@ -20,7 +25,7 @@ export default function HomePage() {
       <Education />
       <Pipeline />
       <AiTerminal />
-      <Contact />
+      <Contact web3formsKey={web3formsKey} />
 
       <Footer />
     </>

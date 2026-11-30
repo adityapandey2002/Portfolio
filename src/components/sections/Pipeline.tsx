@@ -1,53 +1,74 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useInView } from 'framer-motion';
-import { Pause, Play } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  FileText,
+  FolderGit2,
+  Pause,
+  Play,
+  ShieldCheck,
+} from 'lucide-react';
+import { getSystemBySlug } from '@/lib/workCatalog';
 import { CompetencyIndex } from './CompetencyIndex';
 
 /**
- * Pipeline — Frontline-to-Insight Pipeline with the animated Canvas DAG
- * from the previous version, styled cleanly for the Bauhaus light/dark theme,
- * followed by the redesigned Engineering & Domain Competency Index.
+ * Pipeline — Frontline-to-Insight Pipeline with the animated Canvas DAG,
+ * attached production VHSND & PMSMA Survey Cleaning Pipeline implementation
+ * (case study, GitHub repo, docs, metrics, and related systems), followed by
+ * the Engineering & Domain Competency Index.
  */
 
 const STAGES = [
   {
     num: '01',
+    routeTag: '/ingest',
     canvasLabel: 'FIELD / ODK',
     stage: 'Ingestion',
     title: 'Collect',
-    body: 'Offline ODK & IndexedDB capture on 2G or zero signal.',
-    tech: 'ODK · Dexie.js · IndexedDB',
+    body: 'Offline ODK, Excel & IndexedDB capture on 2G or zero signal.',
+    tech: 'ODK · SheetJS · Web Workers',
     accentBg: 'bg-primary text-on-primary dark:bg-[#facc15] dark:text-[#121214]',
   },
   {
     num: '02',
-    canvasLabel: 'PYTHON · PANDAS',
+    routeTag: '/review',
+    canvasLabel: '37 RULES · QA',
     stage: 'Sanitization',
     title: 'Clean',
-    body: 'Automated Python checks removing duplicates and register mismatches.',
-    tech: 'Python · Pandas · Validation Rules',
+    body: 'Automated checks catching 37 cross-field contradictions & mismatches.',
+    tech: 'Python · Pandas · 3-Pass Adjudication',
     accentBg: 'bg-secondary text-white dark:text-[#121214]',
   },
   {
     num: '03',
-    canvasLabel: 'SQL · DASH',
+    routeTag: '/viz',
+    canvasLabel: 'SQL · 21 KPIs',
     stage: 'Computation',
     title: 'Analyse',
-    body: 'SQL aggregations and risk maps spotting block-level bottlenecks.',
-    tech: 'PostgreSQL · SQL · D3.js · Plotly',
+    body: 'SQL aggregations, 21 indicators & risk maps spotting block bottlenecks.',
+    tech: 'PostgreSQL · SQL · 14 Chart Kinds',
     accentBg: 'bg-tertiary text-white dark:text-[#121214]',
   },
   {
     num: '04',
-    canvasLabel: 'DECISION / MIS',
+    routeTag: '/report',
+    canvasLabel: 'PPTX · DOCX · MIS',
     stage: 'Action',
     title: 'Decide',
-    body: 'Monday MIS briefs ready for doctors and district officers.',
-    tech: 'Automated MIS · Review Dashboards',
+    body: 'SHA-256 signed PPTX, DOCX & Monday MIS briefs for district officers.',
+    tech: 'Signed PPTX / DOCX · Audit Manifest',
     accentBg: 'bg-primary-container text-on-primary-container dark:bg-[#facc15] dark:text-[#121214]',
   },
+];
+
+const RELATED_PIPELINE_LINKS = [
+  { label: 'Matru Suraksha PWA', href: '/work/matru-suraksha' },
+  { label: 'India Data Engine', href: '/work/india-dashboard' },
+  { label: 'Health Field Ledger', href: '/health' },
 ];
 
 function withAlpha(color: string, alpha: number): string {
@@ -320,6 +341,8 @@ export function Pipeline() {
     });
   };
 
+  const pipelineProject = getSystemBySlug('vhsnd-pipeline');
+
   return (
     <section
       id="pipeline"
@@ -343,10 +366,10 @@ export function Pipeline() {
 
         {/* Concise Intro Line */}
         <p className="max-w-2xl font-body text-sm leading-relaxed text-on-surface-variant sm:text-base">
-          From offline field registers in Bihar to district decisions in four automated stages.
+          From offline field registers in Bihar to district decisions in four automated stages — shipped as an offline-first static browser engine.
         </p>
 
-        {/* Animated Canvas DAG Panel + Interactive Stage Cards */}
+        {/* Animated Canvas DAG Panel + Interactive Stage Cards + Attached Production Build */}
         <div className="border-[3px] border-primary bg-surface-container-lowest shadow-[6px_6px_0px_#1a1a1a] dark:border-[#3f3f46] dark:bg-[#1a1a1e] dark:shadow-[6px_6px_0px_#000000]">
           {/* Canvas Top Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-primary bg-surface-container px-4 py-3 dark:border-[#3f3f46] dark:bg-[#222227] sm:px-6">
@@ -357,7 +380,7 @@ export function Pipeline() {
               <span aria-hidden="true">·</span>
               <span>{STAGES[active].title}</span>
               <span className="hidden text-on-surface-variant sm:inline">
-                ({STAGES[active].canvasLabel})
+                ({STAGES[active].routeTag} · {STAGES[active].canvasLabel})
               </span>
             </div>
 
@@ -427,7 +450,7 @@ export function Pipeline() {
                             : 'text-on-surface-variant'
                         }`}
                       >
-                        {isActive ? 'Active Stage' : stage.stage}
+                        {stage.routeTag} · {isActive ? 'Active' : stage.stage}
                       </span>
                     </div>
                     <h3 className="font-headline text-xl font-bold uppercase text-on-surface">
@@ -444,6 +467,114 @@ export function Pipeline() {
               );
             })}
           </div>
+
+          {/* Attached Production Pipeline Project — Links, Metrics, Docs & Related Systems */}
+          {pipelineProject && (
+            <div className="border-t-2 border-primary bg-surface-container p-5 dark:border-[#3f3f46] dark:bg-[#16161a] sm:p-6">
+              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-secondary dark:text-[#facc15]">
+                    <ShieldCheck size={14} aria-hidden="true" />
+                    <span>Production Pipeline Build · Zero-Server Static Export</span>
+                  </div>
+                  <h3 className="font-headline text-xl font-extrabold tracking-tight text-on-surface sm:text-2xl">
+                    <Link
+                      href={`/work/${pipelineProject.slug}`}
+                      className="transition-colors hover:text-secondary dark:hover:text-[#facc15]"
+                    >
+                      {pipelineProject.title}
+                    </Link>
+                  </h3>
+                  <p className="max-w-3xl font-body text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+                    {pipelineProject.tagline}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                  <Link
+                    href={`/work/${pipelineProject.slug}`}
+                    className="inline-flex items-center gap-2 whitespace-nowrap border-2 border-primary bg-primary px-4 py-2.5 font-headline text-xs font-bold uppercase tracking-wider text-on-primary shadow-[3px_3px_0px_#1a1a1a] transition-all hover:-translate-y-0.5 hover:bg-primary-container hover:text-on-primary-container dark:border-[#facc15] dark:bg-[#facc15] dark:text-[#121214] dark:shadow-[3px_3px_0px_#000000] dark:hover:bg-white"
+                  >
+                    <span>Inspect Pipeline Case Study</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                  {pipelineProject.githubUrl && (
+                    <a
+                      href={pipelineProject.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 whitespace-nowrap border-2 border-primary bg-surface-container-lowest px-4 py-2.5 font-headline text-xs font-bold uppercase tracking-wider text-on-surface shadow-[3px_3px_0px_#1a1a1a] transition-all hover:-translate-y-0.5 hover:border-secondary hover:text-secondary dark:border-[#3f3f46] dark:bg-[#1e1e23] dark:shadow-[3px_3px_0px_#000000] dark:hover:border-[#facc15] dark:hover:text-[#facc15]"
+                    >
+                      <FolderGit2 size={14} aria-hidden="true" />
+                      <span>GitHub Repo</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Verified Pipeline Metrics */}
+              <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {pipelineProject.metrics.map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="border-2 border-primary/25 bg-surface-container-lowest px-3.5 py-2.5 dark:border-[#3f3f46] dark:bg-[#1c1c21]"
+                  >
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-headline text-xl font-extrabold tracking-tight text-on-surface tabular-nums">
+                        {metric.value}
+                      </span>
+                      <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-secondary dark:text-[#facc15]">
+                        {metric.label}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-mono text-[10.5px] text-on-surface-variant">
+                      {metric.context}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Technical Docs + Related Data & Field Systems */}
+              <div className="mt-4 flex flex-col justify-between gap-3 border-t border-primary/20 pt-4 dark:border-[#3f3f46] xl:flex-row xl:items-center">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-on-surface-variant">
+                    Pipeline Docs:
+                  </span>
+                  {pipelineProject.docs.map((doc) => (
+                    <a
+                      key={doc.path}
+                      href={doc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={doc.summary}
+                      className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-on-surface underline decoration-primary/35 underline-offset-4 transition-colors hover:text-secondary hover:decoration-secondary dark:decoration-white/30 dark:hover:text-[#facc15] dark:hover:decoration-[#facc15]"
+                    >
+                      <FileText size={12} className="shrink-0 opacity-75" aria-hidden="true" />
+                      <span>{doc.path.replace('docs/', '')}</span>
+                      <ArrowUpRight size={11} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-on-surface-variant">
+                    Related:
+                  </span>
+                  {RELATED_PIPELINE_LINKS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="inline-flex items-center gap-1 font-headline text-xs font-bold uppercase tracking-wide text-on-surface underline decoration-primary/35 underline-offset-4 transition-colors hover:text-secondary hover:decoration-secondary dark:decoration-white/30 dark:hover:text-[#facc15] dark:hover:decoration-[#facc15]"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight size={12} aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Redesigned Engineering & Domain Competency Index */}

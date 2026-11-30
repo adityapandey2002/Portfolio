@@ -66,17 +66,17 @@ export function DesktopNav() {
     <header className="fixed inset-x-0 top-0 z-50 hidden w-full border-b-2 border-outline bg-surface dark:border-outline dark:bg-surface md:block">
       <div className="flex w-full flex-col">
         {/* Row 1 — identity, primary nav, actions */}
-        <div className="relative z-20 flex h-14 items-center justify-between gap-2 bg-surface px-4 dark:bg-surface lg:h-16 lg:px-6 xl:px-12">
+        <div className="relative z-20 flex h-12 items-center justify-between gap-2 bg-surface px-4 dark:bg-surface lg:h-[3.25rem] lg:px-6 xl:px-12">
           <div className="flex shrink-0 items-center gap-2.5">
             <Link href="/" className="group flex items-center gap-2 whitespace-nowrap">
-              <span className="border border-outline bg-primary px-2 py-1 font-headline text-sm font-bold tracking-wider text-primary-container dark:border-primary-yellow dark:bg-primary-yellow dark:text-black dark:shadow-[2px_2px_0px_#facc15] lg:text-base">
+              <span className="border border-outline bg-primary px-2 py-0.5 font-headline text-sm font-bold tracking-wider text-primary-container dark:border-primary-yellow dark:bg-primary-yellow dark:text-black dark:shadow-[2px_2px_0px_#facc15] lg:text-base">
                 {profile.initials}
               </span>
               <span className="flex flex-col justify-center leading-none">
                 <span className="font-headline text-sm font-bold uppercase tracking-tighter text-primary dark:text-white lg:text-base">
                   Aditya Pandey
                 </span>
-                <span className="mt-1 hidden font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-on-surface-variant dark:text-primary-yellow xl:block">
+                <span className="mt-0.5 hidden font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-on-surface-variant dark:text-primary-yellow xl:block">
                   Systems &amp; Health AI
                 </span>
               </span>
@@ -106,7 +106,7 @@ export function DesktopNav() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/#dispatch"
-              className="hidden items-center justify-center whitespace-nowrap border-2 border-outline bg-primary px-3 py-1.5 font-headline text-xs font-bold uppercase tracking-widest text-on-primary shadow-[3px_3px_0px_#1a1a1a] transition-colors hover:bg-primary-container hover:text-on-primary-container dark:border-outline dark:bg-surface-container dark:text-on-surface dark:shadow-[2px_2px_0px_#0e0e10] dark:hover:border-primary-yellow dark:hover:text-primary-yellow lg:inline-flex xl:px-3.5 xl:py-2"
+              className="hidden items-center justify-center whitespace-nowrap border-2 border-outline bg-primary px-3 py-1 font-headline text-xs font-bold uppercase tracking-widest text-on-primary shadow-[3px_3px_0px_#1a1a1a] transition-colors hover:bg-primary-container hover:text-on-primary-container dark:border-outline dark:bg-surface-container dark:text-on-surface dark:shadow-[2px_2px_0px_#0e0e10] dark:hover:border-primary-yellow dark:hover:text-primary-yellow lg:inline-flex xl:px-3.5 xl:py-1.5"
             >
               Get in Touch
             </Link>
@@ -115,16 +115,16 @@ export function DesktopNav() {
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Light mode' : 'Dark mode'}
-              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap border-2 border-outline bg-surface px-2.5 py-1.5 font-headline text-[11px] font-bold uppercase tracking-wider text-primary shadow-[2px_2px_0px_#1a1a1a] transition-transform hover:bg-surface-variant active:translate-x-0.5 active:translate-y-0.5 dark:border-outline dark:bg-surface-low dark:text-primary-yellow dark:shadow-[2px_2px_0px_#0e0e10] dark:hover:bg-surface-container"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap border-2 border-outline bg-surface px-2.5 py-1 font-headline text-[11px] font-bold uppercase tracking-wider text-primary shadow-[2px_2px_0px_#1a1a1a] transition-transform hover:bg-surface-variant active:translate-x-0.5 active:translate-y-0.5 dark:border-outline dark:bg-surface-low dark:text-primary-yellow dark:shadow-[2px_2px_0px_#0e0e10] dark:hover:bg-surface-container"
             >
               {isDark ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
               <span>{isDark ? 'Dark' : 'Light'}</span>
             </button>
             <div
               aria-hidden="true"
-              className="ml-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-outline bg-primary text-primary-container dark:border-outline dark:bg-primary-yellow dark:text-black xl:flex"
+              className="ml-1 hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-outline bg-primary text-primary-container dark:border-outline dark:bg-primary-yellow dark:text-black xl:flex"
             >
-              <User size={16} />
+              <User size={15} />
             </div>
           </div>
         </div>
@@ -137,12 +137,12 @@ export function DesktopNav() {
           className={`desktop-status-strip relative z-10 overflow-hidden transition-[max-height,opacity,transform] duration-300 ease-out ${
             statusHidden
               ? 'pointer-events-none max-h-0 -translate-y-full opacity-0'
-              : 'max-h-7 translate-y-0 opacity-100 lg:max-h-8'
+              : 'max-h-6 translate-y-0 opacity-100'
           }`}
         >
-          <div className="flex h-7 select-none items-center justify-between gap-4 overflow-hidden border-t-2 border-outline bg-primary px-4 font-headline text-[10.5px] font-bold tracking-widest text-primary-container dark:border-outline-variant/60 dark:bg-surface-lowest dark:text-primary-yellow lg:h-8 lg:px-6 lg:text-[11px] xl:px-12">
+          <div className="flex h-6 select-none items-center justify-between gap-4 overflow-hidden border-t-2 border-outline bg-primary px-4 font-headline text-[10px] font-bold tracking-widest text-primary-container dark:border-outline-variant/60 dark:bg-surface-lowest dark:text-primary-yellow lg:px-6 lg:text-[10.5px] xl:px-12">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-accent-red" />
+              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent-red" />
               <span className="truncate">
                 STATUS: FIELD ACTIVE // BIHAR PUBLIC HEALTH &amp; COMMERCIAL COMMERCE ENGINE // LIVE
                 DEPLOYMENTS

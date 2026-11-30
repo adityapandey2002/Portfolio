@@ -1,8 +1,32 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, CheckCircle2, Loader2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+} from 'lucide-react';
+import {
+  WEB3FORMS_ENDPOINT,
+  buildGmailComposeUrl,
+  buildMailtoUrl,
+  buildWeb3FormsFormData,
+  buildWhatsAppUrl,
+  formatDirectMessageBody,
+  getContactErrorMessage,
+  isValidWeb3FormsKey,
+  validateContactInput,
+} from '@/lib/contactValidation';
 import { profile } from '@/lib/data/profile';
+
+const PUBLIC_WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim() ?? '';
 
 interface FormState {
   name: string;
@@ -10,6 +34,7 @@ interface FormState {
   phone: string;
   category: string;
   message: string;
+  website: string;
 }
 
 const EMPTY: FormState = {
@@ -18,44 +43,133 @@ const EMPTY: FormState = {
   phone: '',
   category: 'Public Health Data & Systems',
   message: '',
+  website: '',
 };
 
-export function Contact() {
+type SubmitStatus = 'idle' | 'sending' | 'sent' | 'validation-error' | 'relay-fallback';
+
+export function Contact({ web3formsKey = '' }: { web3formsKey?: string }) {
   const [form, setForm] = useState<FormState>(EMPTY);
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [status, setStatus] = useState<SubmitStatus>('idle');
+  const [errorText, setErrorText] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedMessage, setCopiedMessage] = useState(false);
+
   const sending = status === 'sending';
   const sent = status === 'sent';
+  const activeWeb3FormsKey = isValidWeb3FormsKey(web3formsKey)
+    ? web3formsKey.trim()
+    : isValidWeb3FormsKey(PUBLIC_WEB3FORMS_KEY)
+      ? PUBLIC_WEB3FORMS_KEY.trim()
+      : '';
 
   const set =
     (k: keyof FormState) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-      setForm((f) => ({ ...f, [k]: e.target.value }));
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      const value = e.target.value;
+      setForm((f) => ({ ...f, [k]: value }));
+      if (status !== 'idle' && status !== 'sending') {
+        setStatus('idle');
+        setErrorText('');
+      }
+    };
 
-  const mailtoHref = () => {
-    const subject = encodeURIComponent(`Portfolio message from ${form.name || 'a visitor'}`);
-    const body = encodeURIComponent(
-      `${form.message}\n\n— ${form.name} (${form.email}${form.phone ? ` · ${form.phone}` : ''})\nTopic: ${form.category}`,
-    );
-    return `mailto:${profile.emails.personal}?subject=${subject}&body=${body}`;
+  const copyText = async (text: string, which: 'email' | 'message') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (which === 'email') {
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2200);
+      } else {
+        setCopiedMessage(true);
+        setTimeout(() => setCopiedMessage(false), 2200);
+      }
+    } catch {
+      // Clipboard API unavailable in restricted contexts — ignore silently.
+    }
   };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) return;
+    const check = validateContactInput(form);
+    if (!check.ok) {
+      setStatus('validation-error');
+      setErrorText(getContactErrorMessage(check.reason));
+      return;
+    }
+
+    // Silent drop when the hidden honeypot field was filled by an automated bot.
+    if (check.isSpam) {
+      setStatus('sent');
+      setForm(EMPTY);
+      return;
+    }
+
     setStatus('sending');
+    setErrorText('');
+
+    // 1 · Browser-direct Web3Forms submission (required by Web3Forms free tier to avoid
+    //     Cloudflare 403 blocks on server-side Vercel/Node requests).
+    if (activeWeb3FormsKey) {
+      try {
+        const w3Res = await fetch(WEB3FORMS_ENDPOINT, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: buildWeb3FormsFormData(activeWeb3FormsKey, check.data),
+        });
+        const w3Data = (await w3Res.json().catch(() => null)) as { success?: boolean } | null;
+        if (w3Res.ok && w3Data?.success) {
+          setStatus('sent');
+          setForm(EMPTY);
+          return;
+        }
+      } catch {
+        // Fall through to server-side /api/contact relay or direct-send options.
+      }
+    }
+
+    // 2 · Server-side relay (/api/contact: Resend, Web3Forms Pro, or Supabase).
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error('failed');
-      setStatus('sent');
-      setForm(EMPTY);
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        reason?: string;
+      } | null;
+
+      if (res.ok && data?.ok) {
+        setStatus('sent');
+        setForm(EMPTY);
+        return;
+      }
+
+      const reason = data?.reason;
+      if (
+        res.status === 400 ||
+        reason === 'missing-fields' ||
+        reason === 'bad-email' ||
+        reason === 'too-long' ||
+        reason === 'rate-limited'
+      ) {
+        setStatus('validation-error');
+        setErrorText(getContactErrorMessage(reason));
+        return;
+      }
+
+      setStatus('relay-fallback');
+      setErrorText(getContactErrorMessage(reason));
     } catch {
-      setStatus('error');
+      setStatus('relay-fallback');
+      setErrorText(getContactErrorMessage('delivery-failed'));
     }
   };
+
+  const mailtoUrl = buildMailtoUrl(profile.emails.personal, form);
+  const gmailUrl = buildGmailComposeUrl(profile.emails.personal, form);
+  const whatsAppUrl = buildWhatsAppUrl(profile.phone, form);
 
   return (
     <section
@@ -91,7 +205,21 @@ export function Contact() {
               </p>
             </div>
 
-            <form onSubmit={onSubmit} className="space-y-5">
+            <form onSubmit={onSubmit} noValidate className="space-y-5">
+              {/* Silent honeypot field to catch automated spam bots */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={set('website')}
+                />
+              </div>
+
               <div className="space-y-1.5">
                 <label
                   htmlFor="contact-name"
@@ -103,9 +231,11 @@ export function Contact() {
                   id="contact-name"
                   value={form.name}
                   onChange={set('name')}
-                  className="w-full border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus:outline-none dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
+                  className="w-full border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
                   placeholder="e.g. Dr. Ramesh Kumar, Chief Medical Officer"
                   required
+                  aria-required="true"
+                  maxLength={120}
                   type="text"
                 />
               </div>
@@ -123,9 +253,11 @@ export function Contact() {
                     value={form.email}
                     onChange={set('email')}
                     type="email"
-                    className="w-full border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus:outline-none dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
+                    className="w-full border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
                     placeholder="you@example.com"
                     required
+                    aria-required="true"
+                    maxLength={200}
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -139,8 +271,9 @@ export function Contact() {
                     id="contact-phone"
                     value={form.phone}
                     onChange={set('phone')}
-                    className="w-full border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus:outline-none dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
+                    className="w-full border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
                     placeholder="+91 XXXXX XXXXX"
+                    maxLength={40}
                     type="tel"
                   />
                 </div>
@@ -157,7 +290,7 @@ export function Contact() {
                   id="contact-topic"
                   value={form.category}
                   onChange={set('category')}
-                  className="w-full border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus:outline-none dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
+                  className="w-full border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
                 >
                   <option>Public Health Data &amp; Systems</option>
                   <option>Job Opportunity or Fellowship Collaboration</option>
@@ -178,9 +311,11 @@ export function Contact() {
                   id="contact-message"
                   value={form.message}
                   onChange={set('message')}
-                  className="w-full resize-none border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus:outline-none dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
+                  className="w-full resize-none border-b-[3px] border-primary bg-surface-container-lowest p-3 font-body text-sm text-on-surface transition-colors focus:bg-primary-container/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border dark:border-[#3f3f46] dark:border-b-[3px] dark:border-b-[#facc15] dark:bg-[#161619] dark:focus:bg-[#27272a]"
                   placeholder="Share a bit about your project, role, or how I can help..."
                   required
+                  aria-required="true"
+                  maxLength={4000}
                   rows={4}
                 />
               </div>
@@ -213,25 +348,78 @@ export function Contact() {
               {sent && (
                 <div
                   role="status"
-                  className="border-2 border-primary bg-primary-container p-3 font-body text-sm font-semibold text-on-primary-container dark:border-[#facc15] dark:bg-[#facc15] dark:text-[#121214]"
+                  aria-live="polite"
+                  className="border-2 border-primary bg-primary-container p-3.5 font-body text-sm font-semibold text-on-primary-container dark:border-[#facc15] dark:bg-[#facc15] dark:text-[#121214]"
                 >
-                  Thanks for reaching out! Your message has been sent and I&apos;ll reply soon.
+                  Thanks for reaching out! Your message has been delivered and I&apos;ll reply soon.
                 </div>
               )}
-              {status === 'error' && (
+
+              {status === 'validation-error' && (
                 <div
                   role="alert"
-                  className="space-y-2 border-2 border-secondary bg-surface-container p-3.5 font-body text-sm text-on-surface dark:bg-[#27272a]"
+                  className="border-2 border-secondary bg-surface-container p-3.5 font-body text-sm font-semibold text-on-surface dark:bg-[#27272a]"
                 >
-                  <p className="font-semibold">
-                    The form couldn&apos;t send right now. Please try emailing me directly instead.
-                  </p>
-                  <a
-                    href={mailtoHref()}
-                    className="inline-block font-semibold text-secondary underline underline-offset-2 dark:text-[#ff6b5b]"
-                  >
-                    Open in your email app &rarr;
-                  </a>
+                  {errorText}
+                </div>
+              )}
+
+              {status === 'relay-fallback' && (
+                <div
+                  role="alert"
+                  className="space-y-3 border-2 border-secondary bg-surface-container p-4 font-body text-sm text-on-surface dark:bg-[#27272a]"
+                >
+                  <p className="font-semibold leading-snug">{errorText}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={gmailUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 border-2 border-primary bg-primary px-3.5 py-2 font-headline text-xs font-bold uppercase tracking-wider text-on-primary transition-colors hover:bg-primary-container hover:text-on-primary-container dark:border-[#facc15] dark:bg-[#facc15] dark:text-[#121214] dark:hover:bg-white"
+                    >
+                      <Mail size={13} aria-hidden="true" />
+                      <span>Send via Gmail</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                    <a
+                      href={whatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 border-2 border-primary bg-surface-container-lowest px-3.5 py-2 font-headline text-xs font-bold uppercase tracking-wider text-on-surface transition-colors hover:border-secondary hover:text-secondary dark:border-[#3f3f46] dark:bg-[#161619] dark:hover:border-[#facc15] dark:hover:text-[#facc15]"
+                    >
+                      <MessageCircle size={13} aria-hidden="true" />
+                      <span>WhatsApp</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                    <a
+                      href={mailtoUrl}
+                      className="inline-flex items-center gap-1.5 border-2 border-primary bg-surface-container-lowest px-3.5 py-2 font-headline text-xs font-bold uppercase tracking-wider text-on-surface transition-colors hover:border-secondary hover:text-secondary dark:border-[#3f3f46] dark:bg-[#161619] dark:hover:border-[#facc15] dark:hover:text-[#facc15]"
+                    >
+                      <span>Email App</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyText(
+                          `To: ${profile.emails.personal}\n\n${formatDirectMessageBody(form)}`,
+                          'message',
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 border-2 border-primary/50 bg-surface-container-lowest px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider text-on-surface transition-colors hover:border-primary dark:border-[#3f3f46] dark:bg-[#161619] dark:hover:border-[#facc15]"
+                    >
+                      {copiedMessage ? (
+                        <>
+                          <Check size={13} aria-hidden="true" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={13} aria-hidden="true" />
+                          <span>Copy Message</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               )}
             </form>
@@ -253,16 +441,36 @@ export function Contact() {
                     className="mt-1 shrink-0 text-primary-container dark:text-[#facc15]"
                     aria-hidden="true"
                   />
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <span className="block font-headline text-xs font-bold uppercase tracking-wider text-surface-container-highest dark:text-[#a1a1aa]">
                       Email
                     </span>
-                    <a
-                      className="break-all font-mono text-sm font-bold text-primary-container hover:underline dark:text-[#facc15]"
-                      href={`mailto:${profile.emails.personal}`}
-                    >
-                      {profile.emails.personal}
-                    </a>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                      <a
+                        className="break-all font-mono text-sm font-bold text-primary-container hover:underline dark:text-[#facc15]"
+                        href={`mailto:${profile.emails.personal}`}
+                      >
+                        {profile.emails.personal}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => copyText(profile.emails.personal, 'email')}
+                        aria-label="Copy email address"
+                        className="inline-flex items-center gap-1 border border-white/25 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white/90 transition-colors hover:border-primary-container hover:text-primary-container dark:hover:border-[#facc15] dark:hover:text-[#facc15]"
+                      >
+                        {copiedEmail ? (
+                          <>
+                            <Check size={11} aria-hidden="true" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={11} aria-hidden="true" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
 

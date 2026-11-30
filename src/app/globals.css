@@ -204,9 +204,9 @@ body {
 }
 
 :root {
-  --nav-h: 48px;
-  --header-row1-h: 3.5rem;
-  --header-h: 3.5rem;
+  --nav-h: 44px;
+  --header-row1-h: 3rem;
+  --header-h: 3rem;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --zoom-inv: 1;
@@ -214,19 +214,19 @@ body {
   --font-jetbrains: var(--font-jetbrains-mono);
 }
 
-/* Tablet & zoomed laptop desktop nav (768px–1023px): Row 1 (3.5rem) + Row 2 status (1.75rem) */
+/* Tablet & zoomed laptop desktop nav (768px–1023px): Row 1 (3rem) + Row 2 status (1.5rem) */
 @media (min-width: 768px) {
   :root {
-    --header-row1-h: 3.5rem;
-    --header-h: 5.25rem;
+    --header-row1-h: 3rem;
+    --header-h: 4.5rem;
   }
 }
 
-/* Standard laptop & desktop nav (1024px+): Row 1 (4rem) + Row 2 status (2rem) */
+/* Standard laptop & desktop nav (1024px+): Row 1 (3.25rem) + Row 2 status (1.5rem) */
 @media (min-width: 1024px) {
   :root {
-    --header-row1-h: 4rem;
-    --header-h: 6rem;
+    --header-row1-h: 3.25rem;
+    --header-h: 4.75rem;
   }
 }
 

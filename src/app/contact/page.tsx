@@ -1,5 +1,6 @@
 import { Contact } from '@/components/sections/Contact';
 import { Footer } from '@/components/sections/Footer';
+import { resolveWeb3FormsKey } from '@/lib/contactValidation';
 
 export const metadata = {
   title: 'Contact — Aditya Pandey',
@@ -7,9 +8,13 @@ export const metadata = {
 };
 
 export default function ContactPage() {
+  const web3formsKey = resolveWeb3FormsKey({
+    NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY,
+    WEB3FORMS_ACCESS_KEY: process.env.WEB3FORMS_ACCESS_KEY,
+  });
   return (
     <>
-      <Contact />
+      <Contact web3formsKey={web3formsKey} />
       <Footer />
     </>
   );

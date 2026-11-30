@@ -23,7 +23,7 @@ export function MobileHeader() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 h-14 md:hidden ${
+      className={`fixed top-0 left-0 right-0 z-50 h-12 md:hidden ${
         isDark
           ? 'border-b-2 border-outline bg-surface'
           : 'border-b-2 border-primary bg-surface'
@@ -35,7 +35,7 @@ export function MobileHeader() {
         <div className="flex min-w-0 items-center gap-2">
           <Link
             href="/"
-            className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-primary bg-accent-yellow font-headline text-[10px] font-bold uppercase tracking-tighter text-black dark:border-primary-yellow dark:bg-primary-yellow dark:text-black"
+            className="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-primary bg-accent-yellow font-headline text-[10px] font-bold uppercase tracking-tighter text-black dark:border-primary-yellow dark:bg-primary-yellow dark:text-black"
           >
             AP
           </Link>
@@ -46,7 +46,7 @@ export function MobileHeader() {
             >
               {routeLabel}
             </Link>
-            <div className="mt-1 flex items-center gap-1">
+            <div className="mt-0.5 flex items-center gap-1">
               <span
                 className="h-1.5 w-1.5 shrink-0 animate-pulse bg-accent-red dark:bg-primary-yellow"
                 aria-hidden="true"
@@ -64,23 +64,23 @@ export function MobileHeader() {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className={`flex h-8 w-8 shrink-0 items-center justify-center border-2 transition-colors ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center border-2 transition-colors ${
               isDark
                 ? 'border-outline bg-surface-low text-primary-yellow hover:bg-primary-yellow hover:text-black'
                 : 'border-primary bg-surface text-primary hover:bg-accent-yellow hover:text-black'
             }`}
           >
-            {isDark ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}
+            {isDark ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
           </button>
           <div
             aria-hidden="true"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center border-2 ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center border-2 ${
               isDark
                 ? 'border-outline bg-primary-yellow text-black'
                 : 'border-primary bg-primary text-primary-container'
             }`}
           >
-            <User size={15} />
+            <User size={14} />
           </div>
         </div>
       </div>

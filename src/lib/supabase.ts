@@ -57,3 +57,19 @@ export function createAdminClient() {
     return null;
   }
 }
+
+/**
+ * Server-side anon client (respects RLS policies such as `contact_submissions_anon_insert`).
+ * Lets public form submissions persist even when SUPABASE_SERVICE_ROLE_KEY is omitted.
+ */
+export function createAnonServerClient() {
+  if (!isHttpUrl(supabaseUrl) || !isSet(supabaseAnonKey)) return null;
+  try {
+    return createSupabaseJsClient(supabaseUrl, supabaseAnonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+  } catch (error) {
+    console.error('[supabase] anon server client failed:', error);
+    return null;
+  }
+}

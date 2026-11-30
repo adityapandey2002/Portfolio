@@ -105,7 +105,7 @@ export function WorkMobile() {
       {/* Jump strip */}
       <nav
         aria-label="Jump to project"
-        className="sticky top-16 z-40 -mx-3 flex gap-2 overflow-x-auto bg-surface-container-high/95 px-3 py-2 backdrop-blur-md border-b-2 border-outline"
+        className="sticky top-[var(--header-h)] z-40 -mx-3 flex gap-2 overflow-x-auto bg-surface-container-high/95 px-3 py-2 backdrop-blur-md border-b-2 border-outline"
       >
         {PROJECTS.map((p) => (
           <a
