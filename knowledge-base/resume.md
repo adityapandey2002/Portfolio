@@ -11,7 +11,7 @@ Fellow, Health System Strengthening, Muzaffarpur, Bihar (Jul 2025 – Present). 
 ## Work experience
 
 - Gandhi Fellow, Health System Strengthening, Piramal Foundation (Jul 2025 – Present).
-- Full-Stack Developer & Web In-Charge, BiharKaSwaad, a Bihari food e-commerce platform (Jul 2025 – Present). He designed and built the complete platform end-to-end, implementing JWT authentication, CRUD, product catalogue, cart and order management with the MERN stack (MongoDB, Express, React, Node). He deployed it to production on a VPS with SSL. He is the sole developer and ongoing web in-charge.
+- Full-Stack Developer — Full-Time Internship, BiharKaSwaad, a Bihari food e-commerce platform (Jan 2025 – Jul 2025). During a full-time internship, he designed and built the complete platform end-to-end, implementing JWT authentication, CRUD, product catalogue, cart, Razorpay payments, and order management, and deployed it to production on a VPS with SSL at biharkaswaad.in.
 - Full-Stack Web Developer Intern, Prodigy InfoTech (Jun – Jul 2025). Built and tested REST APIs with JWT/OAuth for a full-stack e-commerce platform.
 - Open Source Developer, MinVayu (Aug – Dec 2024). Applied 3D modeling and automation to renewable-energy hardware prototyping.
 

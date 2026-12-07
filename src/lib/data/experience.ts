@@ -88,16 +88,16 @@ export const experience: Experience[] = [
   {
     id: 'biharkaswaad',
     index: '02',
-    role: 'Full-Stack Developer & Web In-Charge',
+    role: 'Full-Stack Developer — Full-Time Internship',
     org: 'BiharKaSwaad',
-    location: 'Production D2C Commerce · India',
-    period: 'Jul 2025 – Present',
-    current: true,
+    location: 'D2C Commerce · India',
+    period: 'Jan 2025 – Jul 2025',
+    current: false,
     track: 'engineering',
-    trackLabel: 'Production E-Commerce',
+    trackLabel: 'Full-Time Internship · E-Commerce',
     accentClass: 'bg-primary-container dark:bg-[#facc15]',
     summary:
-      'Sole engineer for a live D2C regional food storefront shipping across India.',
+      'Built and shipped a live D2C regional food storefront end-to-end during a 6-month full-time engineering internship.',
     highlights: [
       {
         lead: 'Secure Checkout',

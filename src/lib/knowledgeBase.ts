@@ -185,7 +185,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       },
       {
         heading: 'Prior Experience & Open Availability',
-        body: 'Previously Full-Stack Web Developer Intern at Prodigy InfoTech (MERN, JWT/OAuth) and Open Source Hardware Developer at MinVayu / Auroville FabLab (C++/AVR wind-turbine telemetry & CAD). Open to Full-Stack Engineer, Data Engineer, Applied AI, and Digital Health roles.',
+        body: 'Previously Full-Stack Developer (Full-Time Internship, Jan 2025 – Jul 2025) at BiharKaSwaad, Full-Stack Web Developer Intern at Prodigy InfoTech (Jun – Jul 2025, MERN, JWT/OAuth), and Open Source Hardware Developer at MinVayu / Auroville FabLab (Sep – Nov 2024, C++/AVR wind-turbine telemetry & CAD). Open to Full-Stack Engineer, Data Engineer, Applied AI, and Digital Health roles.',
       },
     ],
     followUps: [
@@ -194,7 +194,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       'What is Aditya’s education and how can I contact him?',
     ],
     searchText:
-      'Aditya Pandey resume summary background career experience Gandhi Fellow Piramal Foundation BiharKaSwaad Web In-Charge Prodigy InfoTech MinVayu Auroville FabLab 7 flagship 3 specialized systems full-stack data engineer clinical AI public health recruiter hire.',
+      'Aditya Pandey resume summary background career experience Gandhi Fellow Piramal Foundation BiharKaSwaad Full-Time Internship Jan 2025 Jul 2025 Prodigy InfoTech MinVayu Auroville FabLab 7 flagship 3 specialized systems full-stack data engineer clinical AI public health recruiter hire.',
   },
   {
     id: 'profile:skills',

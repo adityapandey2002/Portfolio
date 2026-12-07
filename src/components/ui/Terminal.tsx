@@ -67,8 +67,9 @@ export function Terminal() {
     skills: () => print('<span class="t-out">Python · SQL · Pandas · MERN · ODK · Git · AI Tools</span>'),
     experience: () => {
       print('  · Gandhi Fellow · Piramal Foundation <span class="t-cmt">(Jul 2025 – Present)</span>');
-      print('  · BiharKaSwaad · Full-Stack Dev <span class="t-cmt">(Jul 2025 – Present)</span>');
+      print('  · BiharKaSwaad · Full-Time Internship <span class="t-cmt">(Jan 2025 – Jul 2025)</span>');
       print('  · Prodigy InfoTech · Intern <span class="t-cmt">(Jun – Jul 2025)</span>');
+      print('  · Auroville FabLab &amp; MinVayu · Hardware Intern <span class="t-cmt">(Sep – Nov 2024)</span>');
     },
     resume: () => {
       print('<span class="t-str">⚠ No PDF hosted yet — ping me on email and I\'ll send one.</span>');

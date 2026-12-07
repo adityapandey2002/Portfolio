@@ -31,3 +31,11 @@ test('filterExperience partitions public health and engineering tracks accuratel
     ['biharkaswaad', 'prodigy-infotech', 'auroville-fablab'],
   );
 });
+
+test('BiharKaSwaad experience covers Jan 2025 – Jul 2025 full-time internship', () => {
+  const bks = experience.find((e) => e.id === 'biharkaswaad');
+  assert.ok(bks, 'Expected biharkaswaad entry');
+  assert.equal(bks.period, 'Jan 2025 – Jul 2025');
+  assert.equal(bks.current, false);
+  assert.match(bks.role, /full-time internship/i);
+});
