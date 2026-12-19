@@ -77,7 +77,7 @@ export const experience: Experience[] = [
       { value: '700+', label: 'ASHAs Trained' },
       { value: '154', label: 'Facilities Audited' },
       { value: '185-hr', label: 'Clinical Refresher' },
-      { value: '13,627', label: 'Field KM Logged' },
+      { value: '16,582', label: 'Field KM Logged' },
     ],
     skills: ['ODK & District MIS', 'NQAS Audits', 'Python & Pandas', 'Clinical AI & Offline PWA'],
     links: [

@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Providers } from '@/components/providers/Providers';
-import { ThemeProvider } from '@/components/providers/ThemeProvider';
-import { MobileHeader } from '@/components/ui/MobileHeader';
-import { MobileTabBar } from '@/components/ui/MobileTabBar';
-import { DesktopNav } from '@/components/ui/DesktopNav';
-import { AmbientBackground } from '@/components/three/AmbientBackground';
+import { RootShellGate } from '@/components/providers/RootShellGate';
 import './globals.css';
 
 const SITE = 'https://aditya-pandey-beryl.vercel.app';
@@ -52,14 +47,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Apply the saved theme before first paint to avoid a light flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+            __html: `(function(){try{var p=location.pathname||'';if(p==='/v3'||p.indexOf('/v3/')===0)return;var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -68,14 +63,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="bg-surface dark:bg-surface-dark font-sans text-primary dark:text-on-surface antialiased pt-[var(--header-h)]">
-        <ThemeProvider>
-          <MobileHeader />
-          <MobileTabBar />
-          <DesktopNav />
-          <AmbientBackground />
-          <Providers>{children}</Providers>
-        </ThemeProvider>
+      <body className="antialiased">
+        <RootShellGate>{children}</RootShellGate>
       </body>
     </html>
   );

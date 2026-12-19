@@ -141,12 +141,12 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       'fellowship', 'gandhi', 'piramal', 'bihar', 'muzaffarpur', 'asha', 'm-asha',
       'nqas', 'sub-centre', 'sub-centres', 'phc', 'chc', '185-hour', 'clinical',
       'refresher', 'nurses', 'doctors', 'odk', 'vhsnd', 'godbharai', 'pmsma',
-      '13627', '13,627', 'km', 'odometer', 'field', 'cbct', 'vipassana', 'who',
+      '16582', '16,582', 'araria', 'km', 'odometer', 'field', 'cbct', 'vipassana', 'who',
     ],
     sections: [
       {
-        heading: '700+ ASHA Workers Mentored & 16-Block Field Footprint',
-        body: 'As a Gandhi Fellow (Health System Strengthening) with Piramal Foundation based in Muzaffarpur, Bihar (Jul 2025 – Present), Aditya trained 700+ ASHA workers hands-on on the M-ASHA government digital application across 100+ micro-sessions and logged 13,627+ KM traveling across 16 high-burden blocks.',
+        heading: '700+ ASHA Workers Mentored & 25-Block Field Footprint (Araria & Muzaffarpur)',
+        body: 'As a Gandhi Fellow (Health System Strengthening) with Piramal Foundation across Bihar — currently posted in Araria after transferring from Muzaffarpur (Jul 2025 – Present) — Aditya trained 700+ ASHA workers hands-on on the M-ASHA government digital application across 100+ micro-sessions and logged 16,582+ KM traveling across high-burden blocks.',
       },
       {
         heading: '185-Hour Clinical Skills Refresher & 154 Sub-Centre NQAS Audits',
@@ -154,7 +154,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       },
       {
         heading: 'ODK-to-MIS Automation & Personal Discipline',
-        body: 'He built Python/Pandas pipelines cleaning 118k+ VHSND, Godbharai, and PMSMA survey records from ODK Collect/Central ahead of weekly district review meetings, and completed Cognitively-Based Compassion Training (CBCT®) and a 10-day silent Vipassana retreat at Dhamma Vaishali.',
+        body: 'He built Python/Pandas pipelines cleaning 118k+ VHSND, Godbharai, and PMSMA survey records from ODK Collect/Central ahead of weekly and monthly district review meetings, and completed Cognitively-Based Compassion Training (CBCT®) and a 10-day silent Vipassana retreat at Dhamma Vaishali.',
       },
     ],
     followUps: [
@@ -163,7 +163,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       'Tell me about the Ambient Clinical AI Scribe for Bihar PHCs.',
     ],
     searchText:
-      'Gandhi Fellowship Piramal Foundation Muzaffarpur Bihar public health system strengthening 700+ ASHA workers M-ASHA 100+ micro-sessions 185-hour Clinical Skills Refresher 12 Staff Nurses 4 Doctors 154 Sub-Centres NQAS 16 blocks 13627 km field travel ODK Collect ODK Central VHSND Godbharai PMSMA 118k validated records CBCT compassion Vipassana Dhamma Vaishali WHO building blocks medicine forecasting.',
+      'Gandhi Fellowship Piramal Foundation Araria Muzaffarpur Bihar public health system strengthening 700+ ASHA workers M-ASHA 100+ micro-sessions 185-hour Clinical Skills Refresher 12 Staff Nurses 4 Doctors 154 Sub-Centres NQAS 25 blocks 16582 km field travel ODK Collect ODK Central VHSND Godbharai PMSMA 118k validated records CBCT compassion Vipassana Dhamma Vaishali WHO building blocks medicine forecasting.',
   },
   {
     id: 'profile:overview',
