@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Pause, Play, ShieldCheck } from 'lucide-react';
 import { radar } from '@/lib/data/skills';
 import { v3Href } from '@/v3/lib/routes';
+import {
+  computeScrollFillProgress,
+  computeStaggeredRowProgress,
+  easeOutCubic,
+} from '@/v3/lib/scrollFill';
 
 const BIG_PIPELINE_STAGES = [
   {
@@ -103,6 +108,7 @@ function buildRadarPoints(values: number[], maxVal: number, cx: number, cy: numb
 
 export function V3Pipeline() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const skillsRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeStage, setActiveStage] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -111,6 +117,7 @@ export function V3Pipeline() {
   const [selectedAxis, setSelectedAxis] = useState(0);
   const [activeComp, setActiveComp] = useState(0);
   const [inView, setInView] = useState(true);
+  const [skillScroll, setSkillScroll] = useState(0);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -125,6 +132,38 @@ export function V3Pipeline() {
     );
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = skillsRef.current;
+    if (!el || typeof window === 'undefined') return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      setSkillScroll(1);
+      return;
+    }
+
+    let rafId = 0;
+    const updateScroll = () => {
+      rafId = 0;
+      const rect = el.getBoundingClientRect();
+      const next = computeScrollFillProgress(rect.top, window.innerHeight, 0.92, 0.22);
+      setSkillScroll((prev) => (Math.abs(prev - next) < 0.004 ? prev : next));
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScroll);
+    };
+
+    updateScroll();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -324,6 +363,8 @@ export function V3Pipeline() {
 
   const activeLabel = radar.labels[selectedAxis];
   const currentStage = BIG_PIPELINE_STAGES[activeStage];
+  const radarEase = easeOutCubic(skillScroll);
+  const animatedRadarValues = radar.data.map((val) => Math.max(val * (0.2 + 0.8 * radarEase), 4));
 
   return (
     <>
@@ -538,8 +579,13 @@ export function V3Pipeline() {
         </div>
       </section>
 
-      {/* 05: V2-style Competency Index (5/7 split: Radar Chart + 4 Interactive Ruler-Tick Bars) */}
-      <section id="skills-radar" className="v3-section scroll-mt-24">
+      {/* 05: V2-style Competency Index (5/7 split: Radar Chart + 4 Scroll-Filled Ruler-Tick Bars) */}
+      <section
+        ref={skillsRef}
+        id="skills-radar"
+        data-scroll-progress={skillScroll.toFixed(3)}
+        className="v3-section scroll-mt-24"
+      >
         <div className="v3-container space-y-8">
           <div className="space-y-1.5">
             <span
@@ -612,14 +658,14 @@ export function V3Pipeline() {
                   ))}
 
                   <polygon
-                    points={buildRadarPoints(radar.data, 100, cx, cy, radius)}
+                    points={buildRadarPoints(animatedRadarValues, 100, cx, cy, radius)}
                     fill="var(--v3-primary-soft)"
                     stroke="var(--v3-primary)"
                     strokeWidth="2"
                   />
 
                   {axisPoints.map((pt, idx) => {
-                    const valRatio = pt.value / 100;
+                    const valRatio = animatedRadarValues[idx] / 100;
                     const px = cx + (pt.x - cx) * valRatio;
                     const py = cy + (pt.y - cy) * valRatio;
                     const isSel = idx === selectedAxis;
@@ -668,10 +714,18 @@ export function V3Pipeline() {
             <div className="lg:col-span-7 v3-card overflow-hidden flex flex-col divide-y" style={{ borderColor: 'var(--v3-line)' }}>
               {COMPETENCY_GROUPS.map((grp, idx) => {
                 const isSel = activeComp === idx;
+                const rowProgress = computeStaggeredRowProgress(
+                  skillScroll,
+                  idx,
+                  COMPETENCY_GROUPS.length,
+                );
+                const filledPct = Math.round(grp.score * rowProgress);
                 return (
                   <button
                     key={grp.num}
                     type="button"
+                    data-testid={`v3-capability-row-${idx}`}
+                    data-bar-pct={filledPct}
                     onClick={() => {
                       setActiveComp(idx);
                       setSelectedAxis(grp.axisIdx);
@@ -701,11 +755,11 @@ export function V3Pipeline() {
                         className="v3-mono text-sm font-bold tabular-nums"
                         style={{ color: isSel ? 'var(--v3-primary)' : 'var(--v3-ink)' }}
                       >
-                        {grp.score}%
+                        {filledPct}%
                       </span>
                     </div>
 
-                    {/* Ruler-ticked progress bar */}
+                    {/* Scroll-filled ruler-ticked progress bar */}
                     <div
                       className="relative h-2.5 w-full overflow-hidden rounded-full"
                       style={{
@@ -714,10 +768,12 @@ export function V3Pipeline() {
                       }}
                     >
                       <div
-                        className="h-full rounded-full transition-all duration-500"
+                        className="h-full rounded-full transition-[width,background-color] duration-150 ease-out"
                         style={{
-                          width: `${grp.score}%`,
-                          backgroundColor: isSel ? 'var(--v3-primary)' : 'var(--v3-accent)',
+                          width: `${filledPct}%`,
+                          background: isSel
+                            ? 'var(--v3-primary)'
+                            : 'linear-gradient(90deg, var(--v3-primary) 0%, var(--v3-accent) 100%)',
                         }}
                       />
                       <div

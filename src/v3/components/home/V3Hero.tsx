@@ -1,38 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { v3Href } from '@/v3/lib/routes';
 import { V3Magnetic } from '@/v3/components/V3Magnetic';
-
-const PIPELINE_STAGES = [
-  {
-    id: 'FIELD',
-    label: 'FIELD',
-    detail: '25 Bihar blocks · 700+ ASHA workers & 154 sub-centres',
-  },
-  {
-    id: 'COLLECT',
-    label: 'COLLECT',
-    detail: 'ODK Collect, M-ASHA tablets & offline IndexedDB intake',
-  },
-  {
-    id: 'CLEAN',
-    label: 'CLEAN',
-    detail: '253-column VHSND schema · 37 automated contradiction rules',
-  },
-  {
-    id: 'INSIGHT',
-    label: 'INSIGHT',
-    detail: '252k+ macro & district indicators reconciled before reviews',
-  },
-  {
-    id: 'DECISION',
-    label: 'DECISION',
-    detail: 'District review decks, 15-day HRP escalations & live apps',
-  },
-] as const;
 
 const SNAPSHOT_ROWS = [
   { label: 'Current Role', value: 'Gandhi Fellow · Piramal Foundation' },
@@ -92,25 +63,6 @@ const HEADLINE_SEGMENTS = [
 ];
 
 export function V3Hero() {
-  const [stageIdx, setStageIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setStageIdx((prev) => (prev + 1) % PIPELINE_STAGES.length);
-    }, 1500);
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
-  const activeStage = PIPELINE_STAGES[stageIdx];
-
   return (
     <section
       id="hero"
@@ -156,58 +108,6 @@ export function V3Hero() {
                 <strong style={{ color: 'var(--v3-primary)' }}>public health systems</strong>,{' '}
                 <strong style={{ color: 'var(--v3-ink)' }}>production full-stack apps</strong>, and{' '}
                 <strong style={{ color: 'var(--v3-accent)' }}>applied clinical AI</strong> in Bihar.
-              </p>
-            </div>
-
-            {/* Cycling 5-Stage Pipeline Ribbon (Wraps cleanly on 390px mobile) */}
-            <div
-              className="rounded-xl p-3.5 sm:p-4 space-y-2"
-              style={{
-                backgroundColor: 'var(--v3-bg-2)',
-                border: '1px solid var(--v3-line)',
-              }}
-              onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}
-            >
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto pb-0.5">
-                {PIPELINE_STAGES.map((stage, idx) => {
-                  const active = idx === stageIdx;
-                  const passed = idx <= stageIdx;
-                  return (
-                    <div key={stage.id} className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setStageIdx(idx)}
-                        className="v3-mono whitespace-nowrap rounded-lg px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] transition-all duration-300"
-                        style={{
-                          backgroundColor: active ? 'var(--v3-primary-soft)' : 'var(--v3-bg-3)',
-                          border: `1px solid ${active ? 'var(--v3-primary)' : 'var(--v3-line)'}`,
-                          color: active ? 'var(--v3-primary)' : 'var(--v3-ink-3)',
-                        }}
-                      >
-                        {stage.label}
-                      </button>
-                      {idx < PIPELINE_STAGES.length - 1 && (
-                        <span
-                          className="v3-mono text-[10px] sm:text-[11px] transition-all duration-300"
-                          style={{
-                            color: passed ? 'var(--v3-primary)' : 'var(--v3-ink-4)',
-                            opacity: passed ? 1 : 0.4,
-                          }}
-                          aria-hidden="true"
-                        >
-                          &rarr;
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="v3-mono text-xs leading-relaxed" style={{ color: 'var(--v3-ink-2)' }}>
-                <span style={{ color: 'var(--v3-primary)' }} className="font-semibold">
-                  {activeStage.label}:
-                </span>{' '}
-                {activeStage.detail}
               </p>
             </div>
 

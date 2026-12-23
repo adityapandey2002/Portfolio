@@ -83,9 +83,10 @@ function groundedStream(text: string, meta: StreamMeta): ReadableStream<Uint8Arr
     start(controller) {
       (async () => {
         const tokens = text.match(/[^\s]+\s*/g) ?? [text];
-        for (const token of tokens) {
-          controller.enqueue(enc.encode(`data: ${JSON.stringify({ text: token })}\n\n`));
-          await new Promise((r) => setTimeout(r, 10));
+        for (let i = 0; i < tokens.length; i += 4) {
+          const chunk = tokens.slice(i, i + 4).join('');
+          controller.enqueue(enc.encode(`data: ${JSON.stringify({ text: chunk })}\n\n`));
+          await new Promise((r) => setTimeout(r, 12));
         }
         controller.enqueue(enc.encode(`data: ${JSON.stringify({ meta })}\n\n`));
         controller.enqueue(enc.encode('data: [DONE]\n\n'));

@@ -3,28 +3,39 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, MessageSquareText, Send, Sparkles, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ExternalLink,
+  MessageSquareText,
+  RotateCcw,
+  Send,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { parseAnswerBlocks } from '@/lib/askParser';
-import { toV3CitationHref, v3Href } from '@/v3/lib/routes';
-
-interface CitationSource {
-  id: string;
-  title: string;
-  href: string;
-  kind?: string;
-}
+import {
+  RAG_SCOPE_OPTIONS,
+  RAG_TOTAL_DOCS,
+  detectProjectSlugFromPath,
+  formatRagGatewayLabel,
+  parseAskSseFrame,
+  resolveRagCitation,
+  type RagSource,
+} from '@/v3/lib/ragBrain';
+import { v3Href } from '@/v3/lib/routes';
 
 interface DrawerMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  sources?: CitationSource[];
+  sources?: RagSource[];
   followUps?: string[];
+  gateway?: 'groq' | 'local-rag';
 }
 
 const STARTER_PROMPTS = [
   'Summarize Aditya’s production systems & BiharKaSwaad',
-  'Tell me about his Gandhi Fellowship impact in Bihar',
+  'Tell me about his Gandhi Fellowship impact in Araria & Muzaffarpur',
   'What is his offline VHSND survey pipeline?',
 ];
 
@@ -32,19 +43,25 @@ export function V3AiDrawer() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [projectSlug, setProjectSlug] = useState('');
   const [streaming, setStreaming] = useState(false);
   const [messages, setMessages] = useState<DrawerMessage[]>([
     {
       id: 'welcome',
       role: 'assistant',
-      content:
-        'Ask anything about Aditya’s full-stack systems, BiharKaSwaad internship, offline clinical tools, or public health fieldwork in Bihar.',
+      content: `Ask anything across ${RAG_TOTAL_DOCS} verified portfolio records — full-stack systems, BiharKaSwaad, offline clinical AI, or Bihar fieldwork.`,
       followUps: STARTER_PROMPTS,
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
 
   const isAskPage = pathname === v3Href('/ask') || pathname?.startsWith(`${v3Href('/ask')}/`);
+
+  // Automatically scope drawer context when visiting a project detail page
+  useEffect(() => {
+    const detected = detectProjectSlugFromPath(pathname);
+    setProjectSlug(detected);
+  }, [pathname]);
 
   useEffect(() => {
     if (open) {
@@ -62,6 +79,10 @@ export function V3AiDrawer() {
   }, [open]);
 
   if (isAskPage) return null;
+
+  const activeScopeTitle = projectSlug
+    ? RAG_SCOPE_OPTIONS.find((s) => s.slug === projectSlug)?.title
+    : null;
 
   const ask = async (questionText: string) => {
     const q = questionText.trim();
@@ -90,7 +111,11 @@ export function V3AiDrawer() {
       const res = await fetch('/api/ask', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question: q, history }),
+        body: JSON.stringify({
+          question: q,
+          projectSlug: projectSlug || undefined,
+          history,
+        }),
       });
 
       if (!res.ok || !res.body) {
@@ -101,8 +126,6 @@ export function V3AiDrawer() {
       const decoder = new TextDecoder();
       let buffer = '';
       let accText = '';
-      let sources: CitationSource[] = [];
-      let followUps: string[] = [];
 
       while (true) {
         const { value, done } = await reader.read();
@@ -112,39 +135,33 @@ export function V3AiDrawer() {
         buffer = events.pop() ?? '';
 
         for (const evt of events) {
-          const line = evt.trim();
-          if (!line.startsWith('data:')) continue;
-          const payload = line.slice(5).trim();
-          if (!payload || payload === '[DONE]') continue;
-          try {
-            const parsed = JSON.parse(payload) as {
-              text?: string;
-              error?: string;
-              meta?: { sources?: CitationSource[]; followUps?: string[] };
-            };
-            if (parsed.text) {
-              accText += parsed.text;
-              setMessages((prev) =>
-                prev.map((m) => (m.id === assistantId ? { ...m, content: accText } : m)),
-              );
-            }
-            if (parsed.meta) {
-              sources = parsed.meta.sources ?? [];
-              followUps = parsed.meta.followUps ?? [];
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === assistantId ? { ...m, sources, followUps } : m,
-                ),
-              );
-            }
-            if (parsed.error) {
-              accText = parsed.error;
-              setMessages((prev) =>
-                prev.map((m) => (m.id === assistantId ? { ...m, content: accText } : m)),
-              );
-            }
-          } catch {
-            // ignore malformed partial frame
+          const parsed = parseAskSseFrame(evt);
+          if (!parsed || parsed.done) continue;
+          if (parsed.text) {
+            accText += parsed.text;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, content: accText } : m)),
+            );
+          }
+          if (parsed.meta) {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId
+                  ? {
+                      ...m,
+                      sources: parsed.meta?.sources ?? [],
+                      followUps: parsed.meta?.followUps ?? [],
+                      gateway: parsed.meta?.gateway,
+                    }
+                  : m,
+              ),
+            );
+          }
+          if (parsed.error) {
+            accText = parsed.error;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, content: accText } : m)),
+            );
           }
         }
       }
@@ -216,15 +233,34 @@ export function V3AiDrawer() {
                     Portfolio AI Assistant
                   </h2>
                   <p className="v3-mono text-[10px] uppercase tracking-wider" style={{ color: 'var(--v3-ink-3)' }}>
-                    Grounded in verified repos &amp; field records
+                    {RAG_TOTAL_DOCS} verified records
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMessages([
+                      {
+                        id: 'welcome',
+                        role: 'assistant',
+                        content:
+                          'Conversation reset. Ask anything about Aditya’s systems or Bihar fieldwork.',
+                        followUps: STARTER_PROMPTS,
+                      },
+                    ])
+                  }
+                  aria-label="Reset conversation"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: 'var(--v3-bg-3)', color: 'var(--v3-ink-2)' }}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
                 <Link
                   href={v3Href('/ask')}
                   onClick={() => setOpen(false)}
-                  className="v3-mono inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
+                  className="v3-mono inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-[11px] font-medium"
                   style={{
                     backgroundColor: 'var(--v3-bg-3)',
                     color: 'var(--v3-ink-2)',
@@ -237,12 +273,48 @@ export function V3AiDrawer() {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close AI drawer"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
                   style={{ backgroundColor: 'var(--v3-bg-3)', color: 'var(--v3-ink-2)' }}
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
+            </div>
+
+            {/* Context Scope Bar (auto-scopes on /v3/work/[slug]) */}
+            <div
+              className="flex items-center justify-between gap-2 px-4 py-2"
+              style={{
+                backgroundColor: projectSlug ? 'var(--v3-primary-soft)' : 'var(--v3-bg-3)',
+                borderBottom: '1px solid var(--v3-line)',
+              }}
+            >
+              <label
+                htmlFor="v3-drawer-scope"
+                className="v3-mono text-[10px] font-semibold uppercase tracking-wider shrink-0"
+                style={{ color: projectSlug ? 'var(--v3-primary)' : 'var(--v3-ink-3)' }}
+              >
+                Scope
+              </label>
+              <select
+                id="v3-drawer-scope"
+                value={projectSlug}
+                onChange={(e) => setProjectSlug(e.target.value)}
+                data-testid="v3-drawer-scope"
+                className="h-7 flex-1 rounded-md px-2 text-[11px] font-medium outline-none"
+                style={{
+                  backgroundColor: 'var(--v3-bg-2)',
+                  color: 'var(--v3-ink)',
+                  border: '1px solid var(--v3-line-strong)',
+                }}
+              >
+                <option value="">All {RAG_TOTAL_DOCS} portfolio records</option>
+                {RAG_SCOPE_OPTIONS.map((opt) => (
+                  <option key={opt.slug} value={opt.slug}>
+                    {opt.title}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Messages */}
@@ -282,10 +354,18 @@ export function V3AiDrawer() {
                               <p className="text-xs sm:text-sm leading-relaxed">{block.body}</p>
                             </div>
                           ))}
+                          {msg.gateway && (
+                            <div
+                              className="pt-0.5 v3-mono text-[9.5px]"
+                              style={{ color: 'var(--v3-ink-4)' }}
+                            >
+                              {formatRagGatewayLabel(msg.gateway)}
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <span className="v3-mono text-xs" style={{ color: 'var(--v3-ink-3)' }}>
-                          Retrieving verified records…
+                          Searching {activeScopeTitle ? `${activeScopeTitle} docs` : 'verified records'}…
                         </span>
                       )
                     ) : (
@@ -296,22 +376,46 @@ export function V3AiDrawer() {
                   {/* Verified Citations */}
                   {msg.sources && msg.sources.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 max-w-[92%]">
-                      {msg.sources.map((src) => (
-                        <Link
-                          key={src.id}
-                          href={toV3CitationHref(src.href)}
-                          onClick={() => setOpen(false)}
-                          className="v3-mono inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium transition-colors"
-                          style={{
-                            backgroundColor: 'var(--v3-primary-soft)',
-                            color: 'var(--v3-primary)',
-                            border: '1px solid var(--v3-line)',
-                          }}
-                        >
-                          <span>{src.title}</span>
-                          <ArrowUpRight className="h-3 w-3" />
-                        </Link>
-                      ))}
+                      {msg.sources.map((src, sIdx) => {
+                        const resolved = resolveRagCitation(src);
+                        const chipStyle = {
+                          backgroundColor: resolved.isExternal ? 'var(--v3-bg-3)' : 'var(--v3-primary-soft)',
+                          color: resolved.isExternal ? 'var(--v3-ink-2)' : 'var(--v3-primary)',
+                          border: '1px solid var(--v3-line)',
+                        };
+                        const body = (
+                          <>
+                            <span className="font-semibold">{src.title}</span>
+                            {resolved.isExternal ? (
+                              <ExternalLink className="h-3 w-3 shrink-0" />
+                            ) : (
+                              <ArrowUpRight className="h-3 w-3 shrink-0" />
+                            )}
+                          </>
+                        );
+                        return resolved.isExternal ? (
+                          <a
+                            key={`${src.href}-${sIdx}`}
+                            href={resolved.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="v3-mono inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium transition-colors"
+                            style={chipStyle}
+                          >
+                            {body}
+                          </a>
+                        ) : (
+                          <Link
+                            key={`${src.href}-${sIdx}`}
+                            href={resolved.href}
+                            onClick={() => setOpen(false)}
+                            className="v3-mono inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium transition-colors"
+                            style={chipStyle}
+                          >
+                            {body}
+                          </Link>
+                        );
+                      })}
                     </div>
                   )}
 
@@ -323,7 +427,7 @@ export function V3AiDrawer() {
                           key={prompt}
                           type="button"
                           onClick={() => ask(prompt)}
-                          className="rounded-lg px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors"
+                          className="rounded-lg px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors hover:border-[var(--v3-primary)]"
                           style={{
                             backgroundColor: 'var(--v3-bg)',
                             color: 'var(--v3-ink-2)',
@@ -356,7 +460,11 @@ export function V3AiDrawer() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about projects, skills, or Bihar fieldwork…"
+                placeholder={
+                  activeScopeTitle
+                    ? `Ask about ${activeScopeTitle}…`
+                    : 'Ask about projects, skills, or Bihar fieldwork…'
+                }
                 aria-label="Ask AI question"
                 className="min-h-[44px] flex-1 rounded-xl px-3.5 text-sm outline-none"
                 style={{

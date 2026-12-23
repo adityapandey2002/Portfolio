@@ -135,7 +135,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
   {
     id: 'profile:fellowship',
     title: 'Gandhi Fellowship — Bihar Public Health Impact',
-    tag: 'Piramal Foundation · 16 Blocks',
+    tag: 'Piramal Foundation · 25 Blocks',
     href: '/health',
     keywords: [
       'fellowship', 'gandhi', 'piramal', 'bihar', 'muzaffarpur', 'asha', 'm-asha',
@@ -260,7 +260,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
   {
     id: 'profile:contact',
     title: 'Direct Contact & Collaboration',
-    tag: 'Muzaffarpur, Bihar · Available',
+    tag: 'Araria, Bihar · Available',
     href: '/contact',
     keywords: [
       'contact', 'email', 'phone', 'reach', 'linkedin', 'github', 'hire',
@@ -273,7 +273,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       },
       {
         heading: 'Code, Profiles & Location',
-        body: 'GitHub: https://github.com/adityapandey2002 · LinkedIn: https://linkedin.com/in/adityapandey-a-fellow · Based in Muzaffarpur, Bihar, India (Hindi & English). Open to full-stack engineering, data engineering, applied AI, and digital public-health opportunities.',
+        body: 'GitHub: https://github.com/adityapandey2002 · LinkedIn: https://linkedin.com/in/adityapandey-a-fellow · Currently based in Araria, Bihar (transferred from Muzaffarpur, India · Hindi & English). Open to full-stack engineering, data engineering, applied AI, and digital public-health opportunities.',
       },
     ],
     followUps: [
