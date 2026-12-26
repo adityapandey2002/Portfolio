@@ -207,7 +207,7 @@ export function V3About() {
                     Native Hometown
                   </div>
                   <div className="text-sm font-bold" style={{ color: 'var(--v3-ink)' }}>
-                    Ayodhya, Uttar Pradesh
+                    Pratapgarh, Uttar Pradesh
                   </div>
                   <div className="text-xs" style={{ color: 'var(--v3-ink-3)' }}>
                     Open to remote, hybrid &amp; pan-India roles
