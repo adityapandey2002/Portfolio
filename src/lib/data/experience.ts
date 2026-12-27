@@ -168,27 +168,29 @@ export const experience: Experience[] = [
     trackLabel: 'Open Hardware & Lab',
     accentClass: 'bg-on-surface dark:bg-on-surface-variant',
     summary:
-      'Prototyped open-source 3D printers, eco-composites, and small wind-turbine CAD.',
+      'Worked on a Polar 3D printer using Rhino 3D modelling and GCode inside MinVayu’s open-source sustainable fabrication lab.',
     highlights: [
       {
-        lead: 'Large-Format 3D Printers',
+        lead: 'Polar 3D Printer & GCode',
         detail:
-          'Assembled and calibrated open-source printers using sand, rice husk, and lime blends.',
+          'Operated a Polar 3D printer and generated GCode toolpaths for controlled additive printing.',
       },
       {
-        lead: 'MinVayu Wind CAD',
+        lead: 'Rhino 3D Modelling',
         detail:
-          'Contributed 3D CAD modeling and open-source automation for rural wind-turbine tests.',
+          'Built 3D CAD geometry in Rhino for iterative prints and earthen/eco-composite prototyping (sand, rice husk, lime).',
       },
       {
-        lead: 'Material Prototyping',
+        lead: 'MinVayu Open-Source Lab',
         detail:
-          'Tested low-carbon structural print mixes for affordable local fabrication.',
+          'Contributed inside Auroville CSR Trust’s collective (6m×5m Delta outdoor testbed, FabCity STEM, W2P recycling & NIWE small wind energy).',
       },
     ],
-    skills: ['3D Printing', 'CAD & Fabrication', 'Open Hardware', 'Automation'],
+    skills: ['Polar 3D Printer', 'Rhino 3D', 'GCode', 'Open Hardware', 'Eco-Materials'],
     links: [
       { label: 'Hardware Case Study', href: '/work/auroville-minvayu-hardware' },
+      { label: 'MinVayu 3D Tech', href: 'https://minvayu.org/3dprinting/', external: true },
+      { label: 'Auroville Page', href: 'https://auroville.org/page/minvayu', external: true },
     ],
   },
 ];

@@ -185,7 +185,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       },
       {
         heading: 'Prior Experience & Open Availability',
-        body: 'Previously Full-Stack Developer (Full-Time Internship, Jan 2025 – Jul 2025) at BiharKaSwaad, Full-Stack Web Developer Intern at Prodigy InfoTech (Jun – Jul 2025, MERN, JWT/OAuth), and Open Source Hardware Developer at MinVayu / Auroville FabLab (Sep – Nov 2024, C++/AVR wind-turbine telemetry & CAD). Open to Full-Stack Engineer, Data Engineer, Applied AI, and Digital Health roles.',
+        body: 'Previously Full-Stack Developer (Full-Time Internship, Jan 2025 – Jul 2025) at BiharKaSwaad, Full-Stack Web Developer Intern at Prodigy InfoTech (Jun – Jul 2025, MERN, JWT/OAuth), and Sustainable-Tech & Hardware Intern at MinVayu / Auroville FabLab (Sep – Nov 2024 — Polar 3D printer, Rhino 3D modelling, GCode, and eco-material printing inside Auroville CSR Trust’s open-source lab). Open to Full-Stack Engineer, Data Engineer, Applied AI, and Digital Health roles.',
       },
     ],
     followUps: [
@@ -194,7 +194,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       'What is Aditya’s education and how can I contact him?',
     ],
     searchText:
-      'Aditya Pandey resume summary background career experience Gandhi Fellow Piramal Foundation BiharKaSwaad Full-Time Internship Jan 2025 Jul 2025 Prodigy InfoTech MinVayu Auroville FabLab 7 flagship 3 specialized systems full-stack data engineer clinical AI public health recruiter hire.',
+      'Aditya Pandey resume summary background career experience Gandhi Fellow Piramal Foundation BiharKaSwaad Full-Time Internship Jan 2025 Jul 2025 Prodigy InfoTech MinVayu Auroville FabLab Polar 3D printer Rhino GCode 3D modelling adobe Delta 7 flagship 3 specialized systems full-stack data engineer clinical AI public health recruiter hire.',
   },
   {
     id: 'profile:skills',
@@ -218,7 +218,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       },
       {
         heading: 'Public Health Informatics, Security & Automated QA',
-        body: 'ODK Collect & ODK Central, M-ASHA, DHIS2, Apache Superset, NQAS auditing; AES-256-GCM IndexedDB encryption, HMAC SHA-256 Razorpay webhooks, JWT + ABAC/RBAC; 327+ automated tests across Vitest (212), NestJS/Jest (86), Playwright E2E (29), and Testcontainers Postgres.',
+        body: 'ODK Collect & ODK Central, M-ASHA, DHIS2, Apache Superset, NQAS auditing; AES-256-GCM IndexedDB encryption, HMAC SHA-256 Razorpay webhooks, JWT + ABAC/RBAC; 327+ automated tests across Vitest (212), NestJS/Jest (86), Playwright E2E (29), and Testcontainers Postgres. Digital fabrication: Polar 3D printer, Rhino 3D modelling, GCode.',
       },
     ],
     followUps: [
@@ -227,7 +227,7 @@ const CORE_PROFILE_DOCS: KnowledgeDoc[] = [
       'Show me Aditya’s database optimization work in India Dashboard.',
     ],
     searchText:
-      'Skills stack technologies languages TypeScript JavaScript Python SQL Next.js React NestJS Fastify FastAPI Express Node PostgreSQL MySQL SQLite Drizzle MikroORM Sequelize Dexie IndexedDB Capacitor Whisper Silero VAD Gemini Groq RAG TF-IDF Pandas Scikit-Learn D3 Recharts Plotly Dash ODK Central DHIS2 Superset AES-256-GCM HMAC SHA-256 Vitest Playwright Jest Testcontainers Docker.',
+      'Skills stack technologies languages TypeScript JavaScript Python SQL Next.js React NestJS Fastify FastAPI Express Node PostgreSQL MySQL SQLite Drizzle MikroORM Sequelize Dexie IndexedDB Capacitor Whisper Silero VAD Gemini Groq RAG TF-IDF Pandas Scikit-Learn D3 Recharts Plotly Dash ODK Central DHIS2 Superset AES-256-GCM HMAC SHA-256 Vitest Playwright Jest Testcontainers Docker Polar 3D printer Rhino 3D GCode CAD digital fabrication MinVayu.',
   },
   {
     id: 'profile:education',
